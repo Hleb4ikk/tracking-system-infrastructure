@@ -1,0 +1,27 @@
+services:
+  postgres:
+    image: postgres:18.3
+    container_name: postgres-tracking
+    ports:
+      - "5432:5432"
+    env_file:
+      - environment/postgres.env
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U tracking_system_user -d tracking_system_db",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+  server:
+    build: ../tracking-system-server
+    container_name: tracking-system-server
+    ports:
+      - "3000:3000"
+    env_file:
+      - environment/server.env
+    depends_on:
+      postgres:
+        condition: service_healthy
